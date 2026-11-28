@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心有靈犀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4c4a,#08292a);--card:light-dark(#ffffff,#123b3b);--ink:light-dark(#11302f,#eaf6f4);--on:#f3fbfa;--mut:light-dark(#5b7472,#9fbdba);--acc:#ffd23f;--line:light-dark(#d9e6e4,#245453);--bubble:light-dark(#eef6f5,#0d3132);--ready:light-dark(#fff4c7,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:34px;line-height:1.05;margin:4px 0 6px;font-weight:900}
+h2{font-size:18px;margin:0 0 8px}
+.sub{color:#cfe6e3;margin:0 0 18px;font-size:15px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:16px}
+label{display:block;font-weight:700;margin:0 0 6px;font-size:15px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:12px;padding:0 18px;cursor:pointer;background:var(--acc);color:#2a2200}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.or{text-align:center;color:var(--mut);margin:14px 0;font-size:14px}
+.topic{text-align:center;margin:0 0 10px}.topic span{display:inline-block;background:var(--acc);color:#2a2200;font-weight:900;font-size:28px;padding:4px 16px;border-radius:14px}.topic small{display:block;color:var(--mut);font-size:13px}
+.prompt{text-align:center;font-size:17px;margin:0 0 14px}
+.prompt b{color:var(--ink);background:var(--acc);padding:1px 8px;border-radius:8px;white-space:nowrap}
+.bubbles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 12px;margin:6px 0 16px}
+.bub{position:relative;min-height:110px;border-radius:18px;background:var(--bubble);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.bub::after{content:"";position:absolute;bottom:-9px;left:28px;border:10px solid transparent;border-top-color:var(--bubble);border-bottom:0}
+.bub:nth-child(even)::after{left:auto;right:28px}
+.bub .who{font-size:13px;color:var(--mut)}
+.bub .w{font-size:24px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.bub .st{font-size:14px;color:var(--mut)}
+.bub.ready{background:var(--ready)}.bub.ready::after{border-top-color:var(--ready)}
+.bub.empty{opacity:.45}
+.flip{animation:flip .6s ease}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+.count{text-align:center;font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.judge{border:2px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:14px;text-align:center}
+.win{text-align:center;background:var(--acc);color:#2a2200;border-radius:16px;padding:16px;margin-bottom:14px}
+.win b{display:block;font-size:24px;font-weight:900;margin:4px 0}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:grid;grid-template-columns:2.2em repeat(4,minmax(0,1fr));gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:center;font-size:15px;overflow-wrap:anywhere}
+.hist li span:first-child{color:var(--mut);font-size:13px}
+.hist li.same{font-weight:900}
+.code{font-size:30px;font-weight:900;letter-spacing:.12em}
+.small{font-size:13px;color:var(--mut)}
+.msg{background:#ffe1dc;color:#6b1a10;border-radius:12px;padding:12px;margin-bottom:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>心有靈犀 🤝</h1>
+  <p class="sub">系統先出一個題目詞，大家各寫聯想到的詞，全部確認後同時揭曉；接著用大家的詞再聯想。四個詞意思相近就過關！（2～4 人都能玩）</p>
+
+  <div id="err" class="msg hide"></div>
+
+  <section id="join" class="card">
+    <label for="name">你的暱稱</label>
+    <input id="name" maxlength="10" placeholder="例如 姊姊">
+    <div style="height:14px"></div>
+    <button id="create" type="button" style="width:100%">開一個新房間</button>
+    <p class="or">或是加入朋友的房間</p>
+    <div class="row">
+      <input id="code" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 位數房號">
+      <button id="joinBtn" class="ghost" type="button" style="flex:0 0 auto">加入</button>
+    </div>
+    <p class="small">不用登入。開房的人手機要一直開著這個網頁，房間才不會斷線。</p>
+  </section>
+
+  <section id="game" class="card hide">
+    <div class="row" style="align-items:center;margin-bottom:10px">
+      <div><div class="small">房號（告訴朋友）</div><div class="code" id="roomCode"></div></div>
+      <button id="share" class="ghost" type="button" style="flex:0 0 auto">複製邀請連結</button>
+    </div>
+    <div id="winBox" class="win hide"><span>🎉 心有靈犀成功！</span><b id="winWord"></b><span id="winRound"></span></div>
+    <div class="topic" id="topic"></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="bubbles" id="bubbles"></div>
+    <p class="count" id="count"></p>
+    <div id="judge" class="judge hide">
+      <p id="jText" style="margin:0 0 10px"></p>
+      <button id="manualPass" type="button" style="width:100%">✋ 大家說算過</button>
+      <p class="small" style="margin:8px 0 0">覺得不算？直接寫下一回合的詞就好。</p>
+    </div>
+    <form id="f">
+      <label for="word">你的詞</label>
+      <div class="row">
+        <input id="word" maxlength="20" autocomplete="off" placeholder="輸入一個詞語">
+        <button id="ok" type="submit" style="flex:0 0 auto">確認</button>
+      </div>
+    </form>
+    <p id="waitMsg" class="small hide" style="text-align:center">已送出，等其他人…</p>
+    <button id="again" class="hide" type="button" style="width:100%;margin-top:10px">再玩一局（換新題目）</button>
+  </section>
+
+  <section id="histCard" class="card hide">
+    <h2>每一回合</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().replace(/\s+/g,'').toLowerCase();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const PREFIX='xinyoulingxi-tw-';
+const MAX=4;
+const WORDS=['夏天','海邊','咖啡','下雨','火鍋','聖誕節','月亮','貓','生日','旅行','早餐','學校','電影','音樂','冬天','麵包','媽媽','夜市','颱風','禮物','星星','醫院','手機','超人','鬼','結婚','運動會','便當','花','雪','考試','演唱會','老街','糖果','森林','機場','約會','過年','寶寶','魔法','恐龍','珍珠奶茶','游泳','火車','睡覺','警察','魚','彩虹','鋼琴','蛋糕','太空','跑步','書','錢','西瓜','螞蟻','漢堡','廚房','戒指','愛情','中秋節','動物園','天空','玩具','咖哩','颱風假','巧克力','鞋子','畫畫','公主','海盜','咖啡廳','番茄','冰淇淋','露營','遊樂園','捷運','老師','烤肉','眼淚'];
+let myKey=store.get('xl_key'); if(!myKey){myKey=Math.random().toString(36).slice(2,10);store.set('xl_key',myKey)}
+$('name').value=store.get('xl_name')||'';
+const showErr=t=>{$('err').textContent=t;$('err').classList.toggle('hide',!t)};
+const pickTopic=prev=>{let w;do{w=WORDS[Math.floor(Math.random()*WORDS.length)]}while(w===prev);return w};
+
+let peer=null, isHost=false, hostConn=null, conns=[], view=null, roomCode='', lastShown=-1;
+
+/* ---------- host state ---------- */
+let S=null;
+function newGame(n){return {game:n,topic:pickTopic(S?.topic),rounds:[],current:{},won:null}}
+function hostInit(){S={players:[],...newGame(1)}}
+function publicState(){
+  return {players:S.players.map(p=>({key:p.key,name:p.name,online:p.online})),game:S.game,topic:S.topic,rounds:S.rounds,submitted:Object.keys(S.current),won:S.won};
+}
+function broadcast(){const st=publicState();conns.forEach(c=>{if(c.open)try{c.send({t:'state',s:st})}catch(e){}});view=st;render()}
+function handle(key,msg){
+  if(!S)return;
+  const p=S.players.find(x=>x.key===key);
+  if(msg.t==='join'){
+    const name=String(msg.name||'').slice(0,10)||'玩家';
+    if(p){p.name=name;p.online=true}
+    else{if(S.players.length>=MAX)return 'full';S.players.push({key,name,online:true})}
+  }else if(!p)return;
+  else if(msg.t==='word'){
+    if(S.won!==null)return;
+    const w=String(msg.word||'').trim().slice(0,20); if(!w)return;
+    S.current[key]=w;
+    checkRound();
+  }else if(msg.t==='pass'){
+    if(S.won===null&&S.rounds.length&&!Object.keys(S.current).length)S.won={round:S.rounds.length,how:'manual',by:p.name};
+  }else if(msg.t==='again'){
+    if(S.won===null)return;
+    Object.assign(S,newGame(S.game+1));
+  }
+  broadcast();
+}
+function checkRound(){
+  const active=S.players.filter(x=>x.online||S.current[x.key]);
+  if(S.won===null&&active.length>=2&&active.every(x=>S.current[x.key])){
+    const words={};active.forEach(x=>words[x.key]=S.current[x.key]);
+    S.rounds.push({words});S.current={};
+    const vals=Object.values(words);
+    if(vals.every(v=>norm(v)===norm(vals[0])))S.won={round:S.rounds.length,how:'exact'};
+  }
+}
+function setOffline(key){const p=S?.players.find(x=>x.key===key);if(p){p.online=false;checkRound();broadcast()}}
+
+/* ---------- send helper ---------- */
+function send(msg){
+  if(isHost)return handle(myKey,msg);
+  if(hostConn&&hostConn.open)hostConn.send({...msg,key:myKey});
+  else showErr('跟房主的連線斷了，正在重新連線…');
+}
+
+/* ---------- connect ---------- */
+function needPeer(){if(typeof Peer==='undefined'){showErr('連線元件載入失敗，請重新整理頁面。');return false}return true}
+function myName(){const n=$('name').value.trim();store.set('xl_name',n);return n||'玩家'}
+function enterGame(code){roomCode=code;$('roomCode').textContent=code;$('join').classList.add('hide');$('game').classList.remove('hide');try{history.replaceState(null,'','#'+code)}catch(e){}}
+
+function createRoom(tries=0){
+  if(!needPeer())return;
+  showErr('建立房間中…');
+  const code=String(Math.floor(1000+Math.random()*9000));
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    showErr('');isHost=true;hostInit();enterGame(code);handle(myKey,{t:'join',name:myName()});
+  });
+  peer.on('connection',c=>{
+    let key=null;
+    c.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      key=String(d.key||'').slice(0,20)||key;
+      if(!key)return;
+      const r=handle(key,d);
+      if(r==='full'){try{c.send({t:'full'})}catch(e){}return}
+      if(!conns.includes(c))conns.push(c);
+      if(d.t==='join')broadcast();
+    });
+    c.on('close',()=>{conns=conns.filter(x=>x!==c);if(key)setOffline(key)});
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<5){peer.destroy();return createRoom(tries+1)}
+    showErr('連線錯誤：'+(e.type||e.message||e));
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}
+
+function joinRoom(code){
+  if(!needPeer())return;
+  code=String(code||'').replace(/\D/g,'').slice(0,4);
+  if(code.length!==4)return showErr('請輸入 4 位數房號');
+  showErr('加入中…');
+  const go=()=>{
+    hostConn=peer.connect(PREFIX+code,{reliable:true});
+    const t=setTimeout(()=>showErr('找不到這個房間，請確認房號，或請房主確定網頁還開著。'),9000);
+    hostConn.on('open',()=>{clearTimeout(t);showErr('');enterGame(code);hostConn.send({t:'join',name:myName(),key:myKey})});
+    hostConn.on('data',d=>{
+      if(d?.t==='state'){view=d.s;render()}
+      if(d?.t==='full'){showErr('這個房間已經滿 4 人了。')}
+    });
+    hostConn.on('close',()=>{showErr('跟房主的連線斷了，3 秒後重新連線…');setTimeout(()=>{if(peer&&!peer.destroyed)go()},3000)});
+  };
+  if(peer&&!peer.destroyed&&peer.open)return go();
+  peer=new Peer();
+  peer.on('open',go);
+  peer.on('error',e=>{if(e.type==='peer-unavailable')showErr('找不到這個房間，請確認房號，或請房主確定網頁還開著。');else showErr('連線錯誤：'+(e.type||e.message||e))});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}
+
+/* ---------- render ---------- */
+function render(){
+  const v=view; if(!v)return;
+  const players=v.players, me=players.find(p=>p.key===myKey);
+  const done=v.rounds.length, prev=done?v.rounds[done-1]:null;
+  const won=v.won, wonRound=won?v.rounds[won.round-1]:null;
+  $('topic').innerHTML=`<small>第 ${v.game} 局題目</small><span>${esc(v.topic)}</span>`;
+  const prevWords=prev?players.filter(p=>prev.words[p.key]).map(p=>prev.words[p.key]):[];
+  $('prompt').innerHTML=won?'大家想到一起了！':prev?`第 ${done+1} 回合：用 ${prevWords.map(w=>'<b>'+esc(w)+'</b>').join('、')} 一起聯想`:`第 1 回合：看到「<b>${esc(v.topic)}</b>」你會聯想到什麼？`;
+  const shown=wonRound||prev;
+  const slots=[];
+  for(let i=0;i<MAX;i++){
+    const p=players[i];
+    if(!p){slots.push(`<div class="bub empty"><span class="st">等朋友加入…</span></div>`);continue}
+    const label=p.name+(p.key===myKey?'（你）':'')+(p.online?'':'・離線');
+    const sub=v.submitted.includes(p.key), w=shown?.words[p.key];
+    if(won)slots.push(`<div class="bub ready"><span class="who">${esc(label)}</span><span class="w">${esc(w||'—')}</span></div>`);
+    else if(sub)slots.push(`<div class="bub ready"><span class="who">${esc(label)}</span><span class="w">🤫</span><span class="st">已確認</span></div>`);
+    else slots.push(`<div class="bub"><span class="who">${esc(label)}</span>${w?`<span class="w">${esc(w)}</span><span class="st">上回合</span>`:'<span class="st">✍️ 思考中…</span>'}</div>`);
+  }
+  $('bubbles').innerHTML=slots.join('');
+  if(done>lastShown&&lastShown>=0)document.querySelectorAll('.bub.ready,.bub:not(.empty)').forEach(b=>{b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')});
+  lastShown=done;
+  const n=v.submitted.length, total=players.filter(p=>p.online||v.submitted.includes(p.key)).length;
+  $('count').textContent=won?'':(total<2?'至少要 2 個人才能開始，把房號傳給朋友吧！':`這回合已確認 ${n} / ${total} 人`);
+  const mine=v.submitted.includes(myKey);
+  $('f').classList.toggle('hide',!!won||mine||!me);
+  $('waitMsg').classList.toggle('hide',!!won||!mine);
+  $('judge').classList.toggle('hide',!!won||!done||n>0);
+  if(done)$('jText').textContent=`第 ${done} 回合揭曉！大家的詞意思算相近嗎？`;
+  $('winBox').classList.toggle('hide',!won);
+  if(won){
+    $('winWord').textContent=players.filter(p=>wonRound.words[p.key]).map(p=>wonRound.words[p.key]).join(' ・ ');
+    $('winRound').textContent=`第 ${won.round} 回合過關・`+(won.how==='exact'?'大家寫得一模一樣！':`${won.by} 按了「大家說算過」`);
+  }
+  $('again').classList.toggle('hide',!won);
+  $('histCard').classList.toggle('hide',!done);
+  $('hist').innerHTML=v.rounds.slice().reverse().map((r,i)=>{const no=done-i;return `<li class="${won&&won.round===no?'same':''}"><span>#${no}</span>${players.slice(0,MAX).map(p=>'<span>'+esc(r.words[p.key]||'—')+'</span>').join('')}</li>`}).join('');
+}
+
+/* ---------- events ---------- */
+$('create').onclick=()=>createRoom();
+$('joinBtn').onclick=()=>joinRoom($('code').value);
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('code').value)});
+$('f').addEventListener('submit',e=>{e.preventDefault();const w=$('word').value.trim();if(!w)return;send({t:'word',word:w});$('word').value=''});
+$('manualPass').onclick=()=>send({t:'pass'});
+$('again').onclick=()=>send({t:'again'});
+$('share').onclick=async()=>{
+  const url=location.href.split('#')[0]+'#'+roomCode;
+  try{await navigator.clipboard.writeText(url);$('share').textContent='已複製 ✓'}catch(e){$('share').textContent='房號：'+roomCode}
+  setTimeout(()=>$('share').textContent='複製邀請連結',2000);
+};
+const h=location.hash.replace('#','');
+if(/^\d{4}$/.test(h)){$('code').value=h;$('joinBtn').textContent='加入 '+h}
+window.addEventListener('beforeunload',e=>{if(isHost&&S&&S.players.length>1){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
